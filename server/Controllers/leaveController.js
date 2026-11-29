@@ -1,3 +1,4 @@
+import { inngest } from "../inngest/index.js";
 import EMPLOYEE from "../Models/EmployeeModel.js";
 import LeaveApplication from "../Models/LeaveModel.js";
 
@@ -37,6 +38,13 @@ export const createLeave = async (req, res) => {
             endDate: new Date(endDate),
             reason,
             status: 'PENDING'
+        })
+
+        await inngest.send({
+            name: "leave/pending",
+            data:{
+                leaveApplicationId: leave._id
+            }
         })
 
         return res.json({success: true, data:leave})
