@@ -11,7 +11,7 @@ const AdminDashboard = ({data}) => {
 
         {
         icon: Building2Icon,
-        value: data.totalDepartments,
+        value: data.totalDepartment,
         lable: "Departments",
         description: "Organization units",
         },

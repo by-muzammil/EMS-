@@ -185,7 +185,7 @@ const attendanceReminderCron = inngest.createFunction(
           })
         })
       }
-
+      await Promise.all(sendEmail)
       return {
         totalActive: activeEmployees.length,
         onLeave: onLeaveIds.length,

@@ -51,7 +51,7 @@ export const createEmployee = async (req, res) => {
             allowances: Number(allowances) || 0,
             deductions: Number(deductions) || 0,
             joinDate: new Date(joinDate),
-            Bio: Bio || ""
+            bio: bio || ""
         })
 
         return res.status(201).json({success: true, employee})
@@ -88,7 +88,7 @@ export const updateEmployee = async (req, res) => {
             allowances: Number(allowances) || 0,
             deductions: Number(deductions) || 0,
             employmentStatus: employmentStatus || 'Active',
-            Bio: Bio || ""
+            bio: bio || ""
 
         })
 

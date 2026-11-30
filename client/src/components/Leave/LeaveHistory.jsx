@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {format} from 'date-fns'
 import { Check, Loader2, X } from "lucide-react";
+import api from "../../api/axios";
+import { toast } from "react-hot-toast";
 
 const LeaveHistory = ({leaves, isAdmin, onUpdate}) => {
 
@@ -8,6 +10,14 @@ const LeaveHistory = ({leaves, isAdmin, onUpdate}) => {
 
     const statusUpdate = async (id, status) => {
         setProcessing(id)
+        try {
+          await api.patch(`/leave/${id}`,{status})
+          onUpdate()
+        } catch (error) {
+          toast.error(error?.response?.data?.error || error?.message)
+        }finally{
+          setProcessing(null)
+        }
     }
 
   return (

@@ -4,6 +4,8 @@ import Loading from "../components/Loading";
 import CheckInButton from "../components/Attendance/CheckInButton";
 import AttendanceStats from "../components/Attendance/AttendanceStats";
 import AttendanceHistory from "../components/Attendance/AttendanceHistory";
+import api from "../api/axios";
+import { toast } from "react-hot-toast";
 
 const Attendance = () => {
 
@@ -12,10 +14,16 @@ const Attendance = () => {
   const [loading, setLoading] = useState(true)
 
   const fetchData = useCallback(async () => {
-     setHistory(dummyAttendanceData)
-     setTimeout(()=>{
-      setLoading(false)      
-     },1000)
+     try {
+      const res = await api.get('/attendance')
+      const json = res.data
+      setHistory(json.data || [])
+      if(json.employee?.isDeleted) setIsDeleted(true)
+     } catch (error) {
+       toast.error(error?.response?.data?.error || error?.message)
+     }finally{
+      setLoading(false)
+     }
   },[])
 
   useEffect(()=>{

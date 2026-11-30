@@ -66,7 +66,7 @@ const employeeSchema = new mongoose.Schema(
             default: false
         },
 
-        Bio: {
+        bio: {
             type: String,
             default: ""
         },
