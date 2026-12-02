@@ -1,6 +1,6 @@
-import {createTransport} from 'nodemailer'
+import 'dotenv/config';
+import { createTransport } from 'nodemailer';
 
-// Create a transporter using SMTP
 const transporter = createTransport({
   host: "smtp-relay.brevo.com",
   port: 587,
@@ -10,15 +10,24 @@ const transporter = createTransport({
   },
 });
 
-const sendEmail = async ({to, subject, body}) => {
-    const response = await transporter.sendMail({
-        from: process.env.SENDER_EMAIL,
-        to,
-        subject,
-        html: body
-    })
+// ADD IT HERE
+transporter.verify((error, success) => {
+  if (error) {
+    console.error("SMTP verification failed:", error.message);
+  } else {
+    console.log("SMTP server is ready");
+  }
+});
 
-    return response;
-}
+const sendEmail = async ({ to, subject, body }) => {
+  const response = await transporter.sendMail({
+    from: process.env.SENDER_EMAIL,
+    to,
+    subject,
+    html: body,
+  });
+
+  return response;
+};
 
 export default sendEmail;
