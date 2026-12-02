@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import { createTransport } from 'nodemailer';
 
@@ -10,8 +11,7 @@ const transporter = createTransport({
   },
 });
 
-// ADD IT HERE
-transporter.verify((error, success) => {
+transporter.verify((error) => {
   if (error) {
     console.error("SMTP verification failed:", error.message);
   } else {
@@ -21,8 +21,11 @@ transporter.verify((error, success) => {
 
 const sendEmail = async ({ to, subject, body }) => {
   const response = await transporter.sendMail({
-    from: process.env.SENDER_EMAIL,
-    to,
+    from: {
+      name: "EMS",
+      address: process.env.SENDER_EMAIL.trim(),
+    },
+    to: to.trim(),
     subject,
     html: body,
   });
