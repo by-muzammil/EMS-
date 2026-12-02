@@ -27,6 +27,14 @@ const sendEmail = async ({ to, subject, body }) => {
     html: body,
   });
 
+  console.log("BREVO SMTP RESPONSE:", {
+    accepted: response.accepted,
+    rejected: response.rejected,
+    response: response.response,
+    messageId: response.messageId,
+    envelope: response.envelope,
+  });
+
   return response;
 };
 
