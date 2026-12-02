@@ -110,6 +110,7 @@ const LeaveApplicationReminder = inngest.createFunction(
 );
 
 // Attendance reminder cron
+
 const attendanceReminderCron = inngest.createFunction(
   {
     id: "attendance-reminder-cron",
@@ -196,53 +197,77 @@ const attendanceReminderCron = inngest.createFunction(
         !onLeaveIds.includes(emp._id) &&
         !checkedInIds.includes(emp._id)
     );
-    
+
+    // Diagnostic information
     console.log("ATTENDANCE REMINDER DIAGNOSTICS:", {
-  totalActive: activeEmployees.length,
-  onLeave: onLeaveIds.length,
-  checkedIn: checkedInIds.length,
-  absent: absentEmployees.length,
-  employees: activeEmployees.map((emp) => ({
-    name: `${emp.firstName} ${emp.lastName}`,
-    emailLoaded: !!emp.email
-  }))
-});
-    // Send reminder emails
+      totalActive: activeEmployees.length,
+      onLeave: onLeaveIds.length,
+      checkedIn: checkedInIds.length,
+      absent: absentEmployees.length,
+      employees: absentEmployees.map((emp) => ({
+        name: `${emp.firstName} ${emp.lastName}`,
+        emailLoaded: !!emp.email
+      }))
+    });
+
+    // Send reminder emails and capture SMTP responses
     if (absentEmployees.length > 0) {
       await step.run("send-reminder-emails", async () => {
 
-        const emailPromises = absentEmployees.map((emp) => {
-          return sendEmail({
-            to: emp.email,
-            subject: "Attendance Reminder - Please mark your attendance",
-            body: `
-              <div style="max-width: 600px; font-family: Arial, sans-serif;">
-                <h2>Hi ${emp.firstName}, 👋</h2>
-                <p>We noticed you haven't marked your attendance today.</p>
-                <p>The deadline was <strong>11:30 AM</strong>.</p>
-                <p>Please check in as soon as possible.</p>
-                <p>Department: ${emp.department}</p>
-                <p>Best Regards,</p>
-                <strong>QuickEMS</strong>
-              </div>
-            `
-          });
-        });
+        const results = await Promise.all(
+          absentEmployees.map(async (emp) => {
 
-        await Promise.all(emailPromises);
+            if (!emp.email) {
+              throw new Error(
+                `Missing email for employee ${emp.firstName} ${emp.lastName}`
+              );
+            }
 
-        return { emailsSent: absentEmployees.length };
+            const response = await sendEmail({
+              to: emp.email,
+              subject: "Attendance Reminder - Please mark your attendance",
+              body: `
+                <div style="max-width: 600px; font-family: Arial, sans-serif;">
+                  <h2>Hi ${emp.firstName}, 👋</h2>
+                  <p>We noticed you haven't marked your attendance today.</p>
+                  <p>The deadline was <strong>11:30 AM</strong>.</p>
+                  <p>Please check in as soon as possible.</p>
+                  <p>Department: ${emp.department}</p>
+                  <p>Best Regards,</p>
+                  <strong>QuickEMS</strong>
+                </div>
+              `
+            });
+
+            return {
+              employee: `${emp.firstName} ${emp.lastName}`,
+              recipient: emp.email,
+              accepted: response.accepted,
+              rejected: response.rejected,
+              messageId: response.messageId
+            };
+          })
+        );
+
+        console.log("EMAIL DELIVERY RESULTS:", results);
+
+        return {
+          emailsSent: results.length,
+          results
+        };
       });
     }
 
     return {
-  totalActive: activeEmployees.length,
-  onLeave: onLeaveIds.length,
-  checkedIn: checkedInIds.length,
-  absent: absentEmployees.length
-};
+      totalActive: activeEmployees.length,
+      onLeave: onLeaveIds.length,
+      checkedIn: checkedInIds.length,
+      absent: absentEmployees.length,
+      emailStepExecuted: absentEmployees.length > 0
+    };
   }
 );
+
 
 export const functions = [
   autoCheckOut,
