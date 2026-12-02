@@ -196,7 +196,17 @@ const attendanceReminderCron = inngest.createFunction(
         !onLeaveIds.includes(emp._id) &&
         !checkedInIds.includes(emp._id)
     );
-
+    
+    console.log("ATTENDANCE REMINDER DIAGNOSTICS:", {
+  totalActive: activeEmployees.length,
+  onLeave: onLeaveIds.length,
+  checkedIn: checkedInIds.length,
+  absent: absentEmployees.length,
+  employees: activeEmployees.map((emp) => ({
+    name: `${emp.firstName} ${emp.lastName}`,
+    emailLoaded: !!emp.email
+  }))
+});
     // Send reminder emails
     if (absentEmployees.length > 0) {
       await step.run("send-reminder-emails", async () => {
@@ -226,11 +236,11 @@ const attendanceReminderCron = inngest.createFunction(
     }
 
     return {
-      totalActive: activeEmployees.length,
-      onLeave: onLeaveIds.length,
-      checkedIn: checkedInIds.length,
-      absent: absentEmployees.length
-    };
+  totalActive: activeEmployees.length,
+  onLeave: onLeaveIds.length,
+  checkedIn: checkedInIds.length,
+  absent: absentEmployees.length
+};
   }
 );
 
